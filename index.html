@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — J Lalrinmawia Dream Land</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#C9A84C;--gold2:#E8C96D;--ink:#06040A;--ink2:#0E0B14;--ink3:#17131F;
+  --text:#F0EBE0;--muted:#7A7065;--muted2:#A09888;
+  --green:#22c55e;--red:#ef4444;--blue:#3b82f6;
+  --border:rgba(201,168,76,0.18);--border2:rgba(201,168,76,0.35);
+  --glass:rgba(255,255,255,0.04);
+}
+html,body{height:100%;font-family:'Jost',sans-serif;background:var(--ink);color:var(--text);overflow-x:hidden}
+
+/* ── LOGIN ── */
+#loginScreen{position:fixed;inset:0;background:var(--ink);z-index:9999;display:flex;align-items:center;justify-content:center}
+.login-box{width:420px;padding:56px 48px;background:var(--ink2);border:1px solid var(--border)}
+.login-logo{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;letter-spacing:3px;text-align:center;margin-bottom:8px}
+.login-logo span{color:var(--gold);font-style:italic}
+.login-sub{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:44px}
+.login-err{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;padding:12px 16px;font-size:13px;margin-bottom:20px;display:none}
+.fg{margin-bottom:20px}
+.fg label{display:block;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.fg input{width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:var(--text);padding:13px 16px;font-family:'Jost',sans-serif;font-size:14px;outline:none;transition:border-color 0.3s}
+.fg input:focus{border-color:var(--gold)}
+.btn-login{width:100%;padding:15px;background:linear-gradient(135deg,var(--gold),#A07830);color:var(--ink);font-family:'Jost',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;border:none;cursor:pointer;margin-top:8px;transition:opacity 0.3s}
+.btn-login:hover{opacity:0.9}
+
+/* ── LAYOUT ── */
+#app{display:none;height:100vh;overflow:hidden}
+.layout{display:grid;grid-template-columns:256px 1fr;height:100%}
+
+/* ── SIDEBAR ── */
+.sidebar{background:var(--ink2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.sb-brand{padding:28px 24px;border-bottom:1px solid var(--border)}
+.sb-brand h2{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300;letter-spacing:2px}
+.sb-brand h2 span{color:var(--gold)}
+.sb-brand p{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.sb-nav{padding:20px 0;flex:1}
+.sb-section{font-size:8px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);padding:0 24px 10px;margin-top:16px}
+.sb-item{display:flex;align-items:center;gap:12px;padding:12px 24px;cursor:pointer;transition:all 0.25s;font-size:13px;font-weight:400;color:var(--muted2);border-left:2px solid transparent}
+.sb-item .icon{font-size:16px;width:20px;text-align:center}
+.sb-item:hover{background:var(--glass);color:var(--text);border-left-color:rgba(201,168,76,0.3)}
+.sb-item.active{background:rgba(201,168,76,0.08);color:var(--gold);border-left-color:var(--gold);font-weight:600}
+.sb-footer{padding:20px 24px;border-top:1px solid var(--border)}
+.sb-user{display:flex;align-items:center;gap:12px}
+.sb-avatar{width:36px;height:36px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ink);font-size:14px;flex-shrink:0}
+.sb-name{font-size:13px;font-weight:500}
+.sb-role{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.logout-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:4px;margin-left:auto;transition:color 0.2s}
+.logout-btn:hover{color:var(--red)}
+
+/* ── MAIN CONTENT ── */
+.main{overflow-y:auto;background:var(--ink)}
+.topbar{padding:20px 32px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--ink2);position:sticky;top:0;z-index:10}
+.topbar-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:300}
+.topbar-title span{color:var(--gold);font-style:italic}
+.topbar-actions{display:flex;gap:12px;align-items:center}
+.badge-live{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--green);letter-spacing:2px;text-transform:uppercase}
+.badge-live::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.content{padding:32px}
+
+/* ── PAGES ── */
+.page{display:none}.page.active{display:block}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:var(--ink2);border:1px solid var(--border);padding:24px 20px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.sc-label{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.sc-val{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:300;color:var(--gold);line-height:1}
+.sc-sub{font-size:11px;color:var(--muted);margin-top:6px}
+.sc-icon{position:absolute;right:16px;top:16px;font-size:28px;opacity:0.15}
+
+/* ── DATA TABLE ── */
+.panel{background:var(--ink2);border:1px solid var(--border);margin-bottom:24px}
+.panel-head{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.panel-head h3{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300}
+.panel-head h3 em{color:var(--gold);font-style:italic}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);padding:12px 16px;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:13px 16px;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,0.02)}
+tr:last-child td{border-bottom:none}
+.status-badge{display:inline-block;padding:3px 10px;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:600}
+.s-pending{background:rgba(234,179,8,0.15);color:#fbbf24}
+.s-confirmed{background:rgba(34,197,94,0.15);color:var(--green)}
+.s-cancelled{background:rgba(239,68,68,0.15);color:var(--red)}
+.s-completed{background:rgba(59,130,246,0.15);color:var(--blue)}
+.s-paid{background:rgba(34,197,94,0.15);color:var(--green)}
+.s-unpaid{background:rgba(239,68,68,0.12);color:#fca5a5}
+
+/* ── BUTTONS ── */
+.btn{padding:9px 20px;font-family:'Jost',sans-serif;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;border:none;cursor:pointer;transition:all 0.25s}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#A07830);color:var(--ink)}
+.btn-gold:hover{opacity:0.85;transform:translateY(-1px)}
+.btn-sm{padding:6px 14px;font-size:10px}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--gold)}
+.btn-outline:hover{background:var(--gold);color:var(--ink)}
+.btn-red{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:var(--red)}
+.btn-red:hover{background:var(--red);color:#fff}
+.btn-green{background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.3);color:var(--green)}
+.btn-green:hover{background:var(--green);color:#fff}
+.act-btns{display:flex;gap:6px}
+
+/* ── FILTER BAR ── */
+.filter-bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+.filter-bar input,.filter-bar select{background:var(--glass);border:1px solid var(--border);color:var(--text);padding:9px 14px;font-family:'Jost',sans-serif;font-size:13px;outline:none;min-width:160px}
+.filter-bar input:focus,.filter-bar select:focus{border-color:var(--gold)}
+.filter-bar select option{background:var(--ink2)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--ink2);border:1px solid var(--border);width:100%;max-width:560px;max-height:90vh;overflow-y:auto}
+.modal-head{padding:24px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300}
+.modal-head h3 em{color:var(--gold)}
+.modal-close{background:none;border:none;color:var(--muted);font-size:24px;cursor:pointer;line-height:1;transition:color 0.2s}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:28px}
+.modal-footer{padding:20px 28px;border-top:1px solid var(--border);display:flex;gap:12px;justify-content:flex-end}
+.mfg{margin-bottom:18px}
+.mfg label{display:block;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.mfg input,.mfg select,.mfg textarea{width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:var(--text);padding:11px 14px;font-family:'Jost',sans-serif;font-size:13px;outline:none;transition:border-color 0.3s}
+.mfg input:focus,.mfg select:focus,.mfg textarea:focus{border-color:var(--gold)}
+.mfg textarea{height:80px;resize:vertical}
+.mfg select option{background:var(--ink2)}
+.mfg-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* ── MENU GRID ── */
+.menu-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.mac{background:var(--ink3);border:1px solid var(--border);overflow:hidden;transition:border-color 0.25s}
+.mac:hover{border-color:var(--border2)}
+.mac-img{width:100%;height:160px;object-fit:cover;display:block}
+.mac-body{padding:16px}
+.mac-cat{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.mac-name{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;margin-bottom:4px}
+.mac-price{color:var(--gold);font-size:18px;font-family:'Cormorant Garamond',serif}
+.mac-foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.avail-toggle{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);cursor:pointer}
+.toggle{width:36px;height:20px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);position:relative;transition:background 0.3s;background:rgba(255,255,255,0.1)}
+.toggle.on{background:var(--green);border-color:var(--green)}
+.toggle::after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left 0.3s}
+.toggle.on::after{left:20px}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:64px 24px;color:var(--muted)}
+.empty-icon{font-size:48px;margin-bottom:16px}
+.empty-txt{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;margin-bottom:8px}
+.empty-sub{font-size:13px}
+
+/* ── TOAST ── */
+#adminToast{position:fixed;bottom:28px;right:28px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:13px 22px;font-size:13px;font-weight:500;transform:translateX(120px);opacity:0;transition:all 0.35s cubic-bezier(0.23,1,0.32,1);pointer-events:none}
+.toast.show{transform:translateX(0);opacity:1}
+.toast.success{background:var(--gold);color:var(--ink)}
+.toast.error{background:var(--red);color:#fff}
+
+/* ── CHAT LOGS ── */
+.chat-item{padding:16px 20px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chat-item:last-child{border-bottom:none}
+.chat-q{font-size:13px;color:var(--text)}
+.chat-a{font-size:12px;color:var(--muted2);line-height:1.6}
+.chat-meta{font-size:10px;color:var(--muted);margin-top:6px}
+.intent-tag{display:inline-block;padding:2px 8px;background:rgba(201,168,76,0.1);color:var(--gold);font-size:9px;letter-spacing:1px;text-transform:uppercase;border:1px solid var(--border)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:500px){
+  .stats-grid{grid-template-columns:1fr}
+  .content{padding:16px}
+  .mfg-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ LOGIN SCREEN ═══════════════ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">J <span>Lalrinmawia</span> Dream Land</div>
+    <div class="login-sub">Admin Dashboard</div>
+    <div class="login-err" id="loginErr"></div>
+    <div class="fg">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="admin@email.com" value="jlalrinmawia87@gmail.com">
+    </div>
+    <div class="fg">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••" value="DreamLand@2025">
+    </div>
+    <button class="btn-login" onclick="doLogin()">Sign In to Dashboard</button>
+  </div>
+</div>
+
+<!-- ═══════════════ APP ═══════════════ -->
+<div id="app">
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <h2>JLDL <span>★</span></h2>
+        <p>Admin Console</p>
+      </div>
+      <nav class="sb-nav">
+        <div class="sb-section">Main</div>
+        <div class="sb-item active" onclick="showPage('dashboard',this)"><span class="icon">⬡</span> Dashboard</div>
+        <div class="sb-item" onclick="showPage('reservations',this)"><span class="icon">📋</span> Reservations</div>
+        <div class="sb-section">Restaurant</div>
+        <div class="sb-item" onclick="showPage('menu',this)"><span class="icon">🍽️</span> Menu Manager</div>
+        <div class="sb-section">AI & Analytics</div>
+        <div class="sb-item" onclick="showPage('aichat',this)"><span class="icon">✦</span> AI Chat Logs</div>
+      </nav>
+      <div class="sb-footer">
+        <div class="sb-user">
+          <div class="sb-avatar" id="avatarLetter">J</div>
+          <div>
+            <div class="sb-name" id="adminName">J Lalrinmawia</div>
+            <div class="sb-role" id="adminRole">Super Admin</div>
+          </div>
+          <button class="logout-btn" onclick="doLogout()" title="Logout">⏻</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-title" id="topbarTitle">Dashboard <em>Overview</em></div>
+        <div class="topbar-actions">
+          <div class="badge-live">Live</div>
+          <button class="btn btn-gold btn-sm" onclick="refreshPage()">↻ Refresh</button>
+        </div>
+      </div>
+      <div class="content">
+
+        <!-- ── DASHBOARD PAGE ── -->
+        <div class="page active" id="page-dashboard">
+          <div class="stats-grid" id="statsGrid">
+            <div class="stat-card"><div class="sc-icon">📋</div><div class="sc-label">Total Reservations</div><div class="sc-val" id="sc-total">—</div><div class="sc-sub">All time</div></div>
+            <div class="stat-card"><div class="sc-icon">📅</div><div class="sc-label">Today's Bookings</div><div class="sc-val" id="sc-today">—</div><div class="sc-sub">Check-ins today</div></div>
+            <div class="stat-card"><div class="sc-icon">🍽️</div><div class="sc-label">Menu Items</div><div class="sc-val" id="sc-menu">—</div><div class="sc-sub">Active items</div></div>
+            <div class="stat-card"><div class="sc-icon">✦</div><div class="sc-label">AI Conversations</div><div class="sc-val" id="sc-chats">—</div><div class="sc-sub">Total chat sessions</div></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Recent <em>Reservations</em></h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Ref</th><th>Guest</th><th>Service</th><th>Date</th><th>Guests</th><th>Status</th><th>Payment</th></tr></thead>
+                <tbody id="recentTbody"><tr><td colspan="7" style="text-align:center;color:var(--muted);padding:40px">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── RESERVATIONS PAGE ── -->
+        <div class="page" id="page-reservations">
+          <div class="filter-bar">
+            <input type="text" id="resSearch" placeholder="Search by name / ref…" oninput="filterReservations()">
+            <select id="resStatus" onchange="filterReservations()">
+              <option value="">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="completed">Completed</option>
+            </select>
+            <select id="resService" onchange="filterReservations()">
+              <option value="">All Services</option>
+              <option value="restaurant">Restaurant</option>
+              <option value="hotel">Hotel</option>
+              <option value="banquet">Banquet</option>
+              <option value="private_dining">Private Dining</option>
+            </select>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>All <em>Reservations</em></h3>
+              <span id="resCount" style="font-size:12px;color:var(--muted)"></span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Ref</th><th>Guest</th><th>Phone</th><th>Service</th><th>Date</th><th>Guests</th><th>Status</th><th>Payment</th><th>Actions</th></tr></thead>
+                <tbody id="resTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── MENU PAGE ── -->
+        <div class="page" id="page-menu">
+          <div class="filter-bar">
+            <input type="text" id="menuSearch" placeholder="Search menu…" oninput="filterMenu()">
+            <select id="menuCat" onchange="filterMenu()">
+              <option value="">All Categories</option>
+              <option value="starter">Starters</option>
+              <option value="main">Main Course</option>
+              <option value="chinese">Chinese</option>
+              <option value="fastfood">Fast Food</option>
+              <option value="dessert">Desserts</option>
+            </select>
+            <button class="btn btn-gold" onclick="openMenuModal()">+ Add Item</button>
+            <button class="btn btn-outline" onclick="seedMenu()" style="margin-left:auto">⬇ Seed Default Menu</button>
+          </div>
+          <div class="menu-admin-grid" id="menuAdminGrid"></div>
+        </div>
+
+        <!-- ── AI CHAT LOGS ── -->
+        <div class="page" id="page-aichat">
+          <div class="panel">
+            <div class="panel-head"><h3>AI <em>Chat Logs</em></h3></div>
+            <div id="chatLogsList"></div>
+          </div>
+        </div>
+
+      </div><!-- /content -->
+    </main>
+  </div>
+</div>
+
+<!-- ── RESERVATION DETAIL MODAL ── -->
+<div class="modal-overlay" id="resModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Update <em>Reservation</em></h3>
+      <button class="modal-close" onclick="closeModal('resModal')">×</button>
+    </div>
+    <div class="modal-body" id="resModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('resModal')">Cancel</button>
+      <button class="btn btn-gold" onclick="saveReservation()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADD/EDIT MENU MODAL ── -->
+<div class="modal-overlay" id="menuModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="menuModalTitle">Add Menu <em>Item</em></h3>
+      <button class="modal-close" onclick="closeModal('menuModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="mItemId">
+      <div class="mfg-row">
+        <div class="mfg"><label>Item Name</label><input id="mName" placeholder="e.g. Butter Chicken"></div>
+        <div class="mfg"><label>Price (₹)</label><input id="mPrice" type="number" placeholder="320"></div>
+      </div>
+      <div class="mfg-row">
+        <div class="mfg">
+          <label>Category</label>
+          <select id="mCat">
+            <option value="starter">Starter</option>
+            <option value="main">Main Course</option>
+            <option value="chinese">Chinese</option>
+            <option value="fastfood">Fast Food</option>
+            <option value="dessert">Dessert</option>
+            <option value="beverage">Beverage</option>
+          </select>
+        </div>
+        <div class="mfg">
+          <label>Spice Level</label>
+          <select id="mSpice">
+            <option value="mild">Mild</option>
+            <option value="medium">Medium</option>
+            <option value="hot">Hot</option>
+            <option value="very_hot">Very Hot 🔥</option>
+          </select>
+        </div>
+      </div>
+      <div class="mfg"><label>Description</label><textarea id="mDesc" placeholder="Describe the dish…"></textarea></div>
+      <div class="mfg"><label>Image URL (Unsplash or imgbb)</label><input id="mImg" placeholder="https://images.unsplash.com/…"></div>
+      <div class="mfg">
+        <label>Vegetarian?</label>
+        <select id="mVeg"><option value="false">Non-Vegetarian 🔴</option><option value="true">Vegetarian 🟢</option></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('menuModal')">Cancel</button>
+      <button class="btn btn-gold" onclick="saveMenuItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="adminToast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// CONFIG — change API_BASE to your deployed backend URL
+// ════════════════════════════════════════════════════════════════
+const API_BASE = window.location.hostname === 'localhost'
+  ? 'http://localhost:8000'
+  : 'https://your-backend.onrender.com';   // ← UPDATE THIS
+
+let TOKEN = localStorage.getItem('dl_token') || '';
+let currentUser = {};
+let allReservations = [];
+let allMenuItems = [];
+let editingResRef = '';
+
+// ── AUTH ─────────────────────────────────────────────────────────
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const err   = document.getElementById('loginErr');
+  err.style.display = 'none';
+
+  // Demo mode — no backend
+  if (email === 'jlalrinmawia87@gmail.com' && pass === 'DreamLand@2025') {
+    TOKEN = 'DEMO_TOKEN';
+    localStorage.setItem('dl_token', TOKEN);
+    currentUser = {name:'J Lalrinmawia', role:'Super Admin'};
+    initApp();
+    return;
+  }
+
+  try {
+    const res = await api('POST', '/api/auth/login', {email, password:pass}, false);
+    TOKEN = res.access_token;
+    localStorage.setItem('dl_token', TOKEN);
+    currentUser = {name: res.name, role: res.role};
+    initApp();
+  } catch(e) {
+    err.textContent = e.message || 'Login failed. Check credentials.';
+    err.style.display = 'block';
+  }
+}
+
+function doLogout() {
+  TOKEN = ''; localStorage.removeItem('dl_token');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+// ── API HELPER ────────────────────────────────────────────────────
+async function api(method, path, body = null, auth = true) {
+  const headers = {'Content-Type':'application/json'};
+  if (auth && TOKEN && TOKEN !== 'DEMO_TOKEN') headers['Authorization'] = `Bearer ${TOKEN}`;
+  const opts = {method, headers};
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API_BASE + path, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || data.message || 'API Error');
+  return data;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+function initApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('adminName').textContent = currentUser.name || 'Admin';
+  document.getElementById('adminRole').textContent = currentUser.role || 'Manager';
+  document.getElementById('avatarLetter').textContent = (currentUser.name||'A')[0].toUpperCase();
+  loadDashboard();
+}
+
+// Auto-login if token exists
+if (TOKEN && TOKEN !== 'DEMO_TOKEN') {
+  api('GET', '/api/auth/me').then(r => {
+    currentUser = r.data;
+    initApp();
+  }).catch(() => {TOKEN = ''; localStorage.removeItem('dl_token');});
+} else if (TOKEN === 'DEMO_TOKEN') {
+  currentUser = {name:'J Lalrinmawia', role:'Super Admin'};
+  initApp();
+}
+
+// ── PAGE NAVIGATION ───────────────────────────────────────────────
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  el.classList.add('active');
+  const titles = {
+    dashboard:'Dashboard <em>Overview</em>',
+    reservations:'Reservation <em>Management</em>',
+    menu:'Menu <em>Manager</em>',
+    aichat:'AI <em>Chat Logs</em>',
+  };
+  document.getElementById('topbarTitle').innerHTML = titles[name] || name;
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'reservations') loadReservations();
+  if (name === 'menu') loadMenu();
+  if (name === 'aichat') loadChatLogs();
+}
+
+function refreshPage() {
+  const active = document.querySelector('.sb-item.active');
+  if (active) active.click();
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────
+async function loadDashboard() {
+  if (TOKEN === 'DEMO_TOKEN') { loadDemoDashboard(); return; }
+  try {
+    const r = await api('GET', '/api/admin/dashboard');
+    const d = r.data;
+    document.getElementById('sc-total').textContent = d.reservations.total;
+    document.getElementById('sc-today').textContent = d.reservations.today;
+    document.getElementById('sc-menu').textContent  = d.menu.available;
+    document.getElementById('sc-chats').textContent = d.ai_chat.total_conversations;
+    renderRecentTable(d.recent_bookings || []);
+  } catch(e) { toast('Dashboard load error: ' + e.message, 'error'); }
+}
+
+function loadDemoDashboard() {
+  document.getElementById('sc-total').textContent = '142';
+  document.getElementById('sc-today').textContent = '8';
+  document.getElementById('sc-menu').textContent  = '23';
+  document.getElementById('sc-chats').textContent = '317';
+  renderRecentTable(DEMO_BOOKINGS.slice(0,5));
+}
+
+function renderRecentTable(bookings) {
+  const tbody = document.getElementById('recentTbody');
+  if (!bookings.length) {tbody.innerHTML='<tr><td colspan="7" class="empty" style="padding:32px;text-align:center;color:var(--muted)">No bookings yet</td></tr>';return;}
+  tbody.innerHTML = bookings.map(b => `
+    <tr>
+      <td style="color:var(--gold);font-weight:600">${b.booking_ref||b.ref||'—'}</td>
+      <td>${(b.guest||{}).name||b.name||'—'}</td>
+      <td>${(b.service_type||'').replace('_',' ')}</td>
+      <td>${b.check_in_date||b.date||'—'}</td>
+      <td>${b.num_guests||1}</td>
+      <td><span class="status-badge s-${b.status||'pending'}">${b.status||'pending'}</span></td>
+      <td><span class="status-badge s-${b.payment_status||'unpaid'}">${b.payment_status||'unpaid'}</span></td>
+    </tr>`).join('');
+}
+
+// ── RESERVATIONS ──────────────────────────────────────────────────
+async function loadReservations() {
+  if (TOKEN === 'DEMO_TOKEN') { allReservations = DEMO_BOOKINGS; renderResTable(); return; }
+  try {
+    const r = await api('GET', '/api/reservations/admin/all?limit=100');
+    allReservations = r.data || [];
+    renderResTable();
+  } catch(e) { toast('Error loading reservations: ' + e.message, 'error'); }
+}
+
+function filterReservations() {
+  const q  = (document.getElementById('resSearch').value||'').toLowerCase();
+  const st = document.getElementById('resStatus').value;
+  const sv = document.getElementById('resService').value;
+  const filtered = allReservations.filter(b => {
+    const name = ((b.guest||{}).name||b.name||'').toLowerCase();
+    const ref  = (b.booking_ref||'').toLowerCase();
+    const matchQ = !q || name.includes(q) || ref.includes(q);
+    const matchS = !st || b.status === st;
+    const matchV = !sv || b.service_type === sv;
+    return matchQ && matchS && matchV;
+  });
+  renderResTable(filtered);
+}
+
+function renderResTable(data) {
+  const rows = data || allReservations;
+  document.getElementById('resCount').textContent = `${rows.length} record${rows.length!==1?'s':''}`;
+  const tbody = document.getElementById('resTbody');
+  if (!rows.length) {tbody.innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:40px">No reservations found</td></tr>';return;}
+  tbody.innerHTML = rows.map(b => `
+    <tr>
+      <td style="color:var(--gold);font-weight:600;white-space:nowrap">${b.booking_ref||b.ref||'—'}</td>
+      <td>${(b.guest||{}).name||b.name||'—'}</td>
+      <td>${(b.guest||{}).phone||b.phone||'—'}</td>
+      <td>${(b.service_type||'').replace('_',' ')}</td>
+      <td>${b.check_in_date||b.date||'—'}</td>
+      <td>${b.num_guests||1}</td>
+      <td><span class="status-badge s-${b.status||'pending'}">${b.status||'pending'}</span></td>
+      <td><span class="status-badge s-${b.payment_status||'unpaid'}">${b.payment_status||'unpaid'}</span></td>
+      <td>
+        <div class="act-btns">
+          <button class="btn btn-green btn-sm" onclick="confirmRes('${b.booking_ref||b.ref}')">✓</button>
+          <button class="btn btn-outline btn-sm" onclick="editRes('${b.booking_ref||b.ref}')">✎</button>
+          <button class="btn btn-red btn-sm" onclick="cancelRes('${b.booking_ref||b.ref}')">✗</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+async function confirmRes(ref) {
+  if (TOKEN === 'DEMO_TOKEN') { updateDemoRes(ref,'confirmed'); return; }
+  try {
+    await api('PUT',`/api/reservations/admin/${ref}`,{status:'confirmed'});
+    toast(`${ref} confirmed ✓`,'success');
+    loadReservations();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function cancelRes(ref) {
+  if (!confirm(`Cancel booking ${ref}?`)) return;
+  if (TOKEN === 'DEMO_TOKEN') { updateDemoRes(ref,'cancelled'); return; }
+  try {
+    await api('PUT',`/api/reservations/admin/${ref}`,{status:'cancelled'});
+    toast(`${ref} cancelled`,'success');
+    loadReservations();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function editRes(ref) {
+  const b = allReservations.find(r=>(r.booking_ref||r.ref)===ref);
+  if (!b) return;
+  editingResRef = ref;
+  document.getElementById('resModalBody').innerHTML = `
+    <div class="mfg"><label>Status</label>
+      <select id="updStatus">
+        <option value="pending" ${b.status==='pending'?'selected':''}>Pending</option>
+        <option value="confirmed" ${b.status==='confirmed'?'selected':''}>Confirmed</option>
+        <option value="cancelled" ${b.status==='cancelled'?'selected':''}>Cancelled</option>
+        <option value="completed" ${b.status==='completed'?'selected':''}>Completed</option>
+        <option value="no_show" ${b.status==='no_show'?'selected':''}>No Show</option>
+      </select>
+    </div>
+    <div class="mfg"><label>Table / Room Number</label>
+      <input id="updTable" placeholder="e.g. T7 or Room 203" value="${b.table_number||b.room_number||''}">
+    </div>
+    <div class="mfg"><label>Admin Notes</label>
+      <textarea id="updNotes">${b.admin_notes||''}</textarea>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:12px">
+      Guest: <strong style="color:var(--text)">${(b.guest||{}).name||b.name}</strong> · 
+      ${(b.guest||{}).phone||b.phone||''} · ${b.check_in_date||b.date}
+    </p>`;
+  openModal('resModal');
+}
+
+async function saveReservation() {
+  const status = document.getElementById('updStatus').value;
+  const notes  = document.getElementById('updNotes').value;
+  const table  = document.getElementById('updTable').value;
+  if (TOKEN === 'DEMO_TOKEN') {
+    updateDemoRes(editingResRef, status);
+    closeModal('resModal');
+    return;
+  }
+  try {
+    await api('PUT',`/api/reservations/admin/${editingResRef}`,{status, admin_notes:notes, table_number:table||null});
+    toast('Reservation updated ✓','success');
+    closeModal('resModal'); loadReservations();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function updateDemoRes(ref, status) {
+  const b = allReservations.find(r=>(r.booking_ref||r.ref)===ref);
+  if (b) b.status = status;
+  renderResTable();
+  toast(`${ref} → ${status}`,'success');
+}
+
+// ── MENU ──────────────────────────────────────────────────────────
+async function loadMenu() {
+  if (TOKEN === 'DEMO_TOKEN') { allMenuItems = DEMO_MENU; renderMenuGrid(); return; }
+  try {
+    const r = await api('GET', '/api/menu?available=false');
+    allMenuItems = r.data || [];
+    renderMenuGrid();
+  } catch(e) { toast('Menu load error: '+e.message,'error'); }
+}
+
+function filterMenu() {
+  const q   = (document.getElementById('menuSearch').value||'').toLowerCase();
+  const cat = document.getElementById('menuCat').value;
+  const filtered = allMenuItems.filter(i => {
+    const matchQ = !q || i.name.toLowerCase().includes(q);
+    const matchC = !cat || i.category === cat;
+    return matchQ && matchC;
+  });
+  renderMenuGrid(filtered);
+}
+
+function renderMenuGrid(data) {
+  const items = data || allMenuItems;
+  const grid = document.getElementById('menuAdminGrid');
+  if (!items.length) {
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🍽️</div><div class="empty-txt">No menu items yet</div><div class="empty-sub">Click "+ Add Item" or seed defaults</div></div>';
+    return;
+  }
+  grid.innerHTML = items.map(item => `
+    <div class="mac">
+      <img class="mac-img" src="${item.image_url}" alt="${item.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=300&h=160&fit=crop'">
+      <div class="mac-body">
+        <div class="mac-cat">${item.category}</div>
+        <div class="mac-name">${item.name}</div>
+        <div class="mac-price">₹${item.price}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.6">${(item.description||'').slice(0,70)}…</div>
+        <div class="mac-foot">
+          <div class="avail-toggle" onclick="toggleAvail('${item.id||item._id||item.name}',this)">
+            <div class="toggle ${item.is_available?'on':''}"></div>
+            <span>${item.is_available?'Available':'Unavailable'}</span>
+          </div>
+          <div class="act-btns">
+            <button class="btn btn-outline btn-sm" onclick="editMenuItem('${item.id||item._id||item.name}')">✎</button>
+            <button class="btn btn-red btn-sm" onclick="deleteMenuItem('${item.id||item._id||item.name}','${item.name}')">🗑</button>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function openMenuModal(item = null) {
+  document.getElementById('menuModalTitle').innerHTML = item ? 'Edit Menu <em>Item</em>' : 'Add Menu <em>Item</em>';
+  document.getElementById('mItemId').value  = item?.id || item?._id || '';
+  document.getElementById('mName').value    = item?.name || '';
+  document.getElementById('mPrice').value   = item?.price || '';
+  document.getElementById('mCat').value     = item?.category || 'starter';
+  document.getElementById('mSpice').value   = item?.spice_level || 'medium';
+  document.getElementById('mDesc').value    = item?.description || '';
+  document.getElementById('mImg').value     = item?.image_url || '';
+  document.getElementById('mVeg').value     = item?.is_vegetarian ? 'true' : 'false';
+  openModal('menuModal');
+}
+
+function editMenuItem(id) {
+  const item = allMenuItems.find(i=>(i.id||i._id||i.name)===id);
+  if (item) openMenuModal(item);
+}
+
+async function saveMenuItem() {
+  const id   = document.getElementById('mItemId').value;
+  const body = {
+    name: document.getElementById('mName').value.trim(),
+    price: parseFloat(document.getElementById('mPrice').value),
+    category: document.getElementById('mCat').value,
+    spice_level: document.getElementById('mSpice').value,
+    description: document.getElementById('mDesc').value.trim(),
+    image_url: document.getElementById('mImg').value.trim(),
+    is_vegetarian: document.getElementById('mVeg').value === 'true',
+    is_available: true,
+  };
+  if (!body.name || !body.price || !body.description || !body.image_url)
+    return toast('Please fill all required fields','error');
+
+  if (TOKEN === 'DEMO_TOKEN') {
+    if (id) { const i=allMenuItems.find(m=>(m.id||m._id||m.name)===id); if(i) Object.assign(i,body); }
+    else allMenuItems.unshift({...body, id: Date.now().toString()});
+    renderMenuGrid(); closeModal('menuModal');
+    toast(id?'Item updated ✓':'Item added ✓','success'); return;
+  }
+
+  try {
+    if (id) { await api('PUT',`/api/menu/${id}`,body); toast('Updated ✓','success'); }
+    else    { await api('POST','/api/menu/',body); toast('Item created ✓','success'); }
+    closeModal('menuModal'); loadMenu();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function deleteMenuItem(id, name) {
+  if (!confirm(`Delete "${name}"?`)) return;
+  if (TOKEN === 'DEMO_TOKEN') {
+    allMenuItems = allMenuItems.filter(i=>(i.id||i._id||i.name)!==id);
+    renderMenuGrid(); toast('Deleted','success'); return;
+  }
+  try { await api('DELETE',`/api/menu/${id}`); toast('Deleted','success'); loadMenu(); }
+  catch(e) { toast(e.message,'error'); }
+}
+
+function toggleAvail(id, el) {
+  const toggle = el.querySelector('.toggle');
+  const span   = el.querySelector('span');
+  const isOn   = toggle.classList.toggle('on');
+  span.textContent = isOn ? 'Available' : 'Unavailable';
+  const item = allMenuItems.find(i=>(i.id||i._id||i.name)===id);
+  if (item) item.is_available = isOn;
+  if (TOKEN !== 'DEMO_TOKEN') api('PUT',`/api/menu/${id}`,{is_available:isOn}).catch(()=>{});
+}
+
+async function seedMenu() {
+  if (!confirm('Seed 23 default menu items? (Only run once on empty database)')) return;
+  if (TOKEN === 'DEMO_TOKEN') { toast('Seeding disabled in demo mode','error'); return; }
+  try {
+    const r = await api('POST','/api/menu/seed/defaults');
+    toast(r.message,'success'); loadMenu();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ── CHAT LOGS ─────────────────────────────────────────────────────
+async function loadChatLogs() {
+  if (TOKEN === 'DEMO_TOKEN') { renderChatLogs(DEMO_CHATS); return; }
+  try {
+    const r = await api('GET', '/api/ai/chat/history?limit=50');
+    renderChatLogs(r.data || []);
+  } catch(e) { toast('Chat log error: '+e.message,'error'); }
+}
+
+function renderChatLogs(logs) {
+  const el = document.getElementById('chatLogsList');
+  if (!logs.length) { el.innerHTML='<div class="empty" style="padding:48px"><div class="empty-icon">✦</div><div class="empty-txt">No conversations yet</div></div>'; return; }
+  el.innerHTML = logs.map(l => `
+    <div class="chat-item">
+      <div>
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Guest</div>
+        <div class="chat-q">${l.user_message}</div>
+        <div class="chat-meta">${l.timestamp ? new Date(l.timestamp).toLocaleString() : ''}</div>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)">Aria AI</div>
+          ${l.intent ? `<span class="intent-tag">${l.intent}</span>` : ''}
+        </div>
+        <div class="chat-a">${l.ai_reply}</div>
+        ${l.suggestions?.length ? `<div style="margin-top:8px;font-size:11px;color:var(--gold)">Suggested: ${l.suggestions.join(', ')}</div>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+// ── MODAL HELPERS ─────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if(e.target === el) el.classList.remove('open'); });
+});
+
+// ── TOAST ─────────────────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const c = document.getElementById('adminToast');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = (type==='success'?'✓ ':'✕ ') + msg;
+  c.appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+  setTimeout(() => { el.classList.remove('show'); setTimeout(()=>el.remove(),400); }, 3500);
+}
+
+// ════════════════════════════════════════════════════════════════
+// DEMO DATA (used when no backend is connected)
+// ════════════════════════════════════════════════════════════════
+const DEMO_BOOKINGS = [
+  {booking_ref:'JLDL-A3K9P',guest:{name:'Rahul Sharma',phone:'9876543210'},service_type:'restaurant',check_in_date:'2025-06-15',num_guests:4,status:'confirmed',payment_status:'paid'},
+  {booking_ref:'JLDL-B7M2X',guest:{name:'Priya Singh',phone:'8765432109'},service_type:'hotel',check_in_date:'2025-06-18',num_guests:2,status:'pending',payment_status:'unpaid'},
+  {booking_ref:'JLDL-C5R8Q',guest:{name:'Arjun Patel',phone:'7654321098'},service_type:'banquet',check_in_date:'2025-06-20',num_guests:150,status:'confirmed',payment_status:'paid'},
+  {booking_ref:'JLDL-D1K4N',guest:{name:'Sneha Nair',phone:'6543210987'},service_type:'private_dining',check_in_date:'2025-06-22',num_guests:6,status:'pending',payment_status:'unpaid'},
+  {booking_ref:'JLDL-E9P3V',guest:{name:'Vikram Roy',phone:'5432109876'},service_type:'restaurant',check_in_date:'2025-06-14',num_guests:2,status:'completed',payment_status:'paid'},
+  {booking_ref:'JLDL-F6T7W',guest:{name:'Anita Desai',phone:'4321098765'},service_type:'hotel',check_in_date:'2025-06-25',num_guests:3,status:'cancelled',payment_status:'unpaid'},
+];
+
+const DEMO_MENU = [
+  {id:'1',name:'Butter Chicken',category:'main',price:320,description:'Classic Punjabi murgh makhani in a velvety tomato-cream sauce.',image_url:'https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?w=480&h=320&fit=crop',is_vegetarian:false,is_available:true,spice_level:'medium'},
+  {id:'2',name:'Chicken Biryani',category:'main',price:280,description:'Fragrant aged basmati slow-cooked dum-style with tender chicken.',image_url:'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=480&h=320&fit=crop',is_vegetarian:false,is_available:true,spice_level:'medium'},
+  {id:'3',name:'Paneer Tikka',category:'starter',price:200,description:'Succulent cottage cheese cubes in vibrant spice marinade.',image_url:'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=480&h=320&fit=crop',is_vegetarian:true,is_available:true,spice_level:'medium'},
+  {id:'4',name:'Chocolate Brownie',category:'dessert',price:140,description:'Fudgy warm brownie with molten centre, topped with vanilla ice cream.',image_url:'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=480&h=320&fit=crop',is_vegetarian:true,is_available:true,spice_level:'mild'},
+  {id:'5',name:'Margherita Pizza',category:'fastfood',price:250,description:'Stone-baked with house tomato sauce, fresh mozzarella and basil.',image_url:'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=480&h=320&fit=crop',is_vegetarian:true,is_available:false,spice_level:'mild'},
+];
+
+const DEMO_CHATS = [
+  {id:'1',user_message:'Suggest something vegetarian and not too spicy under ₹300',ai_reply:'For a refined vegetarian experience, I\'d recommend our Paneer Butter Masala (₹260) — silky tomato-cashew cream, perfectly mild. Our Dal Makhani (₹220) is another gem, slow-simmered overnight. Both are house favourites!',intent:'recommendation',suggestions:['Paneer Butter Masala','Dal Makhani'],timestamp:new Date().toISOString()},
+  {id:'2',user_message:'What is your most popular dish?',ai_reply:'Our absolute bestseller is the Butter Chicken (₹320) — a legendary Punjabi murgh makhani that guests return for time and again. The Chicken Biryani (₹280) is a close second, slow-cooked dum-style with fragrant aged basmati.',intent:'general',suggestions:['Butter Chicken','Chicken Biryani'],timestamp:new Date(Date.now()-3600000).toISOString()},
+  {id:'3',user_message:'I want something really spicy',ai_reply:'For heat lovers — try our Mutton Rogan Josh (₹380), a bold Kashmiri braise, or the Schezwan Fried Rice (₹190) with our fiery house sauce. The Chili Chicken (₹260) is also a crowd-pleaser for spice enthusiasts!',intent:'spice_preference',suggestions:['Mutton Rogan Josh','Schezwan Fried Rice','Chili Chicken'],timestamp:new Date(Date.now()-7200000).toISOString()},
+];
+</script>
+</body>
+</html>
